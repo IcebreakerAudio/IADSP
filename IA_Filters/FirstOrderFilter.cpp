@@ -92,7 +92,7 @@ namespace IADSP
         const auto omega = static_cast<Type>(2.0) * std::numbers::pi_v<Type> * freqHz * invSampleRate;
 
         const std::complex<Type> zInv = std::polar(one, -omega);
-        const std::complex<Type> xOverIn = g * (one + zInv) / (one - (g + g - one) * zInv);
+        const std::complex<Type> xOverIn = g * (one + zInv) / (one - (one - g - g) * zInv);
 
         std::complex<Type> h;
         switch(filterType)

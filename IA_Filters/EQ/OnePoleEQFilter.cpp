@@ -88,8 +88,14 @@ namespace IADSP
     template<typename Type>
     Type OnePoleEQFilter<Type>::getMagnitudeDb(Type frequencyHz) const noexcept
     {
+        return static_cast<Type>(20.0) * std::log10(std::abs(static_cast<Type>(1.0) + getBandResponse(frequencyHz)));
+    }
+
+    template<typename Type>
+    std::complex<Type> OnePoleEQFilter<Type>::getBandResponse(Type frequencyHz) const noexcept
+    {
         if(!prepared) {
-            return static_cast<Type>(0.0);
+            return {};
         }
 
         const auto one = static_cast<Type>(1.0);
@@ -108,8 +114,7 @@ namespace IADSP
             hRaw = uOverIn - yOverIn;
         }
 
-        const std::complex<Type> stage = one + boost * hRaw;
-        return static_cast<Type>(20.0) * std::log10(std::abs(stage));
+        return boost * hRaw;
     }
 
     template<typename Type>

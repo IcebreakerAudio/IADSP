@@ -37,6 +37,7 @@ namespace IADSP
         Type processSample(Type input, int channel = 0);
 
         Type getMagnitudeDb(Type frequencyHz) const noexcept;
+        std::complex<Type> getBandResponse(Type frequencyHz) const noexcept;
 
         void reset();
         void snapToZero();

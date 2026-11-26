@@ -101,8 +101,14 @@ namespace IADSP
     template<typename Type>
     Type TwoPoleMidEQFilter<Type>::getMagnitudeDb(Type frequencyHz) const noexcept
     {
+        return static_cast<Type>(20.0) * std::log10(std::abs(static_cast<Type>(1.0) + getBandResponse(frequencyHz)));
+    }
+
+    template<typename Type>
+    std::complex<Type> TwoPoleMidEQFilter<Type>::getBandResponse(Type frequencyHz) const noexcept
+    {
         if(!prepared) {
-            return static_cast<Type>(0.0);
+            return {};
         }
 
         const auto one = static_cast<Type>(1.0);
@@ -114,8 +120,7 @@ namespace IADSP
         const std::complex<Type> xaOverIn = w * (one - zInv2);
         const std::complex<Type> xbOverIn = (invA0 * xaOverIn) / (one + invA0 * a1 * zInv + invA0 * a2 * zInv2);
 
-        const std::complex<Type> stage = one + boost * xbOverIn;
-        return static_cast<Type>(20.0) * std::log10(std::abs(stage));
+        return boost * xbOverIn;
     }
 
     template<typename Type>
