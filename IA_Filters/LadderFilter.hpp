@@ -6,8 +6,8 @@ The internal feedback path has an adjustable highpass filter so you can fix the 
 The resonance is also calibrated to reduce at higher cutoff frequencies, otherwise this can sound very harsh(especially when modulated).
 The overdrive (parameter range 0 to 1) will saturate both the input and the output.
 The feedback path has it's own saturation in order to avoid exploding when self-oscillating. This is always on, but the threshold can be set.
-Self-oscillation will occur at a resonance value of 1.0, however there will be some ringing and frequency dependant oscillation with values
-at or above 0.9.
+The feedback loop is zero-delay.
+Self-oscillation will occur at a resonance value of 1.0 (before the high cutoff reduction).
 */
 
 #pragma once
@@ -20,7 +20,6 @@ at or above 0.9.
 
 #include <IA_Filters/FirstOrderFilter.hpp>
 #include <IA_Waveshaping/BasicClippers.hpp>
-#include <IA_Waveshaping/ADAAClippers.hpp>
 
 namespace IADSP
 {
@@ -86,7 +85,6 @@ namespace IADSP
         Type driveThreshold = static_cast<Type>(2.0), invDriveThreshold = static_cast<Type>(0.5),
              inGain = static_cast<Type>(1.0), midGain = static_cast<Type>(1.0), outGain = static_cast<Type>(1.0);
 
-        std::vector<Type> feedback { 1 };
         std::vector<Type> lp1 { 1 }, lp2 { 1 }, lp3 { 1 }, lp4 { 1 }, hp { 1 }, bp { 1 };
 
         std::array<FirstOrderFilter<Type>, 4> stages
@@ -95,7 +93,6 @@ namespace IADSP
             FirstOrderFilterMode::Lowpass, FirstOrderFilterMode::Lowpass
         };
         FirstOrderFilter<Type> feedbackHighpass { FirstOrderFilterMode::Highpass };
-        ADAATanh<Type> feedbackClipper;
 
         LadderFilterMode filterType = LadderFilterMode::Lowpass4Pole;
     };

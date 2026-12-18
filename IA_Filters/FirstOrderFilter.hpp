@@ -43,6 +43,12 @@ namespace IADSP
 
         Type getMagnitudeDb(Type frequencyHz) const noexcept;
 
+        Type getCoefficient() const noexcept { return g; }
+        Type getLowpassStateOutput(int channel = 0) const noexcept
+        {
+            return (static_cast<Type>(1.0) - g) * fbk[static_cast<size_t>(channel)];
+        }
+
         void snapToZero();
 
     private:

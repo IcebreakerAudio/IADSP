@@ -24,8 +24,6 @@ namespace IADSP
             stage.reset();
         }
         feedbackHighpass.reset();
-        feedbackClipper.reset();
-        std::fill(feedback.begin(), feedback.end(), zero);
 
         std::fill(lp1.begin(), lp1.end(), zero);
         std::fill(lp2.begin(), lp2.end(), zero);
@@ -42,11 +40,8 @@ namespace IADSP
             stage.setNumChannels(numChannels);
         }
         feedbackHighpass.setNumChannels(numChannels);
-        feedbackClipper.setNumChannels(numChannels);
 
         const auto size = static_cast<size_t>(numChannels);
-        feedback.resize(size);
-
         lp1.resize(size);
         lp2.resize(size);
         lp3.resize(size);
@@ -124,12 +119,27 @@ namespace IADSP
     Type LadderFilter<Type>::processSample(Type in, int channel)
     {
         auto n = cutoff / 20000.0;
-        n = 1.0 - (n * n * 0.5);
+        n = 1.0 - (n * n * 0.33);
         auto kN = static_cast<Type>(static_cast<double>(k) * n);
         const auto ch = static_cast<size_t>(channel);
 
+        const auto one = static_cast<Type>(1.0);
+        const auto g = stages[0].getCoefficient();
+        Type stateSum = static_cast<Type>(0.0);
+        for (const auto& stage : stages)
+        {
+            stateSum = (stateSum * g) + stage.getLowpassStateOutput(channel);
+        }
+        const auto g4 = g * g * g * g;
+        const auto hpGain = one - feedbackHighpass.getCoefficient();
+        const auto hpState = feedbackHighpass.getLowpassStateOutput(channel);
+
         auto x = saturateInput(in * inGain);
-        auto fbk = feedbackClipper.processSample(feedback[ch] * kN * invDriveThreshold, channel) * driveThreshold;
+
+        const auto uEstimate = (x - (hpGain * kN * stateSum) + hpState) / (one + (hpGain * kN * g4));
+        const auto s4Estimate = (g4 * uEstimate) + stateSum;
+
+        auto fbk = std::tanh(s4Estimate * kN * invDriveThreshold) * driveThreshold;
         fbk = feedbackHighpass.processSample(fbk, channel);
         x -= fbk;
 
@@ -137,8 +147,6 @@ namespace IADSP
         const auto s2 = stages[1].processSample(s1, channel);
         const auto s3 = stages[2].processSample(s2, channel);
         const auto s4 = stages[3].processSample(s3, channel);
-
-        feedback[ch] = s4;
 
         lp1[ch] = s1;
         lp2[ch] = s2;
@@ -181,18 +189,10 @@ namespace IADSP
     template<typename Type>
     void LadderFilter<Type>::snapToZero()
     {
-        const auto min  = static_cast<Type>(1.0e-8);
-
         for(auto& stage : stages) {
             stage.snapToZero();
         }
         feedbackHighpass.snapToZero();
-
-        for(auto& f : feedback) {
-            if (! (f < -min || f > min)) {
-                f = static_cast<Type>(0.0);
-            }
-        }
     }
 
     //==============================================================================
