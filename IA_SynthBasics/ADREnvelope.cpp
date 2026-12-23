@@ -30,6 +30,12 @@ namespace IADSP
         envelopePhase = EnvelopePhase::Release;
     }
 
+    void ADREnvelope::reset()
+    {
+        envValue = 0.0f;
+        envelopePhase = EnvelopePhase::Idle;
+    }
+
     void ADREnvelope::setAttackMode(AttackMode newMode)
     {
         attackMode = newMode;

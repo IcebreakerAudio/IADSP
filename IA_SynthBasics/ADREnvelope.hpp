@@ -27,6 +27,7 @@ namespace IADSP
 
         void noteOn(float velocity0to1 = 1.0f);
         void noteOff();
+        void reset();
 
         void setAttackMode(AttackMode newMode);
         void setVelocitySensitivity(float newSensitivity);
